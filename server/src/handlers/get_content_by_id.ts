@@ -1,11 +1,33 @@
+import { db } from '../db';
+import { contentGenerationsTable } from '../db/schema';
 import { type GetContentByIdInput, type ContentGeneration } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export async function getContentById(input: GetContentByIdInput): Promise<ContentGeneration | null> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is:
-    // 1. Fetch a specific content generation record by its ID
-    // 2. Return the record if found, null if not found
-    // 3. This allows users to view details of previously generated content
-    
-    return Promise.resolve(null);
+  try {
+    const result = await db.select()
+      .from(contentGenerationsTable)
+      .where(eq(contentGenerationsTable.id, input.id))
+      .execute();
+
+    if (result.length === 0) {
+      return null;
+    }
+
+    const contentGeneration = result[0];
+    return {
+      id: contentGeneration.id,
+      youtube_url: contentGeneration.youtube_url,
+      video_title: contentGeneration.video_title,
+      video_description: contentGeneration.video_description,
+      social_media_post: contentGeneration.social_media_post,
+      email_subject: contentGeneration.email_subject,
+      email_body: contentGeneration.email_body,
+      email_cta: contentGeneration.email_cta,
+      created_at: contentGeneration.created_at
+    };
+  } catch (error) {
+    console.error('Content retrieval failed:', error);
+    throw error;
+  }
 }

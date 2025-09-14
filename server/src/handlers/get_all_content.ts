@@ -1,11 +1,20 @@
+import { db } from '../db';
+import { contentGenerationsTable } from '../db/schema';
 import { type ContentGeneration } from '../schema';
+import { desc } from 'drizzle-orm';
 
 export async function getAllContent(): Promise<ContentGeneration[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is:
-    // 1. Fetch all content generation records from the database
-    // 2. Order by creation date (most recent first)
-    // 3. Return the complete list for display in the UI table/list
-    
-    return Promise.resolve([]);
+  try {
+    // Fetch all content generation records, ordered by creation date (most recent first)
+    const results = await db.select()
+      .from(contentGenerationsTable)
+      .orderBy(desc(contentGenerationsTable.created_at))
+      .execute();
+
+    // Return results - no numeric conversions needed as all fields are text/timestamp
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch content generations:', error);
+    throw error;
+  }
 }
